@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>JJLF RADIO - Tu Música, Tu Estación</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiSkpMRiBSQURJTyIsInNob3J0X25hbWUiOiJKSkxGIiwic3RhcnRfdXJsIjoiLiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwZjE3MmEiLCJ0aGVtZV9jb2xvciI6IiMwZjE3MmEiLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxOTIgMTkyJz48cmVjdCB3aWR0aD0nMTkyJyBoZWlnaHQ9JzE5MicgZmlsbD0nIzBCMTIyMScgcng9JzMyJy8+PGNpcmNsZSBjeD0nOTYnIGN5PSI5NiIgcj0iNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhCNUNGNiIgc3Ryb2tlLXdpZHRoPSI4Ii8+PGNpcmNsZSBjeD0iOTYiIGN5PSI5NiIgcj0iMjQiIGZpbGw9IiNGNTlFMEIiLz48L3N2Zz4iLCJzaXplcyI6IjE5MngxOTIiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-highlight: rgba(255, 255, 255, 0.25);
+            --violet-glow: rgba(139, 92, 246, 0.4);
+            --amber-glow: rgba(245, 158, 11, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #000;
+            color: white;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+            touch-action: manipulation;
+        }
+
+        /* Premium Liquid Glass - Apple Style */
+        .liquid-glass {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg,
+                rgba(139, 92, 246, 0.15) 0%,
+                transparent 50%,
+                rgba(245, 158, 11, 0.1) 100%);
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .liquid-glass::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, 0.4),
+                transparent);
+        }
+
+        .liquid-glass-hover:hover {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.15) 0%, 
+                rgba(255, 255, 255, 0.08) 100%);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 30px 60px -12px rgba(139, 92, 246, 0.25),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Main Container */
+        #app-container {
+            position: relative;
+            z-index: 10;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(ellipse at center, #1e1b4b 0%, #020617 50%, #000000 100%);
+        }
+
+        /* Player Section */
+        .player-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+
+        /* Vinyl Record */
+        .vinyl-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin-bottom: 2rem;
+        }
+
+        .vinyl-record {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: 
+                radial-gradient(circle at 30% 30%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                repeating-radial-gradient(circle at center, 
+                    #1a1a1a 0px, 
+                    #0f0f0f 2px, 
+                    #1a1a1a 3px,
+                    #0f0f0f 4px
+                );
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.8),
+                inset 0 0 0 2px rgba(255,255,255,0.05);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .vinyl-record.playing {
+            animation: spin 3s linear infinite;
+        }
+
+        .vinyl-grooves {
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            background: repeating-radial-gradient(circle at center,
+                transparent 0px,
+                transparent 2px,
+                rgba(0,0,0,0.3) 3px,
+                transparent 4px
+            );
+        }
+
+        .vinyl-label {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B5CF6 0%, #F59E0B 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .vinyl-hole {
+            width: 12px;
+            height: 12px;
+            background: #000;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .vinyl-shine {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.2) 0%, 
+                transparent 40%, 
+                transparent 60%, 
+                rgba(255,255,255,0.1) 100%);
+            pointer-events: none;
+        }
+
+        /* Energy Waves */
+        .energy-wave {
+            position: absolute;
+            inset: -20px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .energy-wave.active {
+            animation: wave-pulse 2s ease-out infinite;
+        }
+
+        .energy-wave:nth-child(2) { animation-delay: 0.5s; }
+        .energy-wave:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes wave-pulse {
+            0% { transform: scale(1); opacity: 0.6; border-width: 3px; }
+            100% { transform: scale(1.5); opacity: 0; border-width: 0px; }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Play Button */
+        .play-button {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 10px 40px rgba(139, 92, 246, 0.5),
+                inset 0 2px 4px rgba(255,255,255,0.3),
+                inset 0 -2px 4px rgba(0,0,0,0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .play-button:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 15px 50px rgba(139, 92, 246, 0.6),
+                inset 0 2px 4px rgba(255,255,255,0.4);
+        }
+
+        .play-button:hover::before {
+            opacity: 1;
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        .play-button.playing {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            box-shadow: 
+                0 10px 40px rgba(245, 158, 11, 0.5),
+                inset 0 2px 4px rgba(255,255,255,0.3);
+            animation: button-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes button-glow {
+            0%, 100% { box-shadow: 0 10px 40px rgba(245, 158, 11, 0.5); }
+            50% { box-shadow: 0 15px 50px rgba(245, 158, 11, 0.8), 0 0 60px rgba(245, 158, 11, 0.4); }
+        }
+
+        /* Volume Control */
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 100%;
+            max-width: 300px;
+            margin-top: 2rem;
+            padding: 1rem 1.5rem;
+        }
+
+        .volume-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B5CF6 0%, #F59E0B 100%);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.5);
+            border: 2px solid white;
+            transition: transform 0.2s;
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .mute-btn {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: all 0.3s;
+            border-radius: 50%;
+        }
+
+        .mute-btn:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Visualizer Canvas */
+        #visualizer-canvas {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        #visualizer-canvas.active {
+            opacity: 0.6;
+        }
+
+        /* Status Indicator */
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(0,0,0,0.3);
+            font-size: 0.875rem;
+            color: rgba(255,255,255,0.6);
+            transition: all 0.3s;
+        }
+
+        .status-indicator.live {
+            background: rgba(239, 68, 68, 0.2);
+            color: #FCA5A5;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.5;
+        }
+
+        .status-indicator.live .status-dot {
+            animation: pulse-dot 2s ease-in-out infinite;
+            opacity: 1;
+            background: #EF4444;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+
+        /* Header */
+        .app-header {
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8B5CF6 0%, #F59E0B 50%, #8B5CF6 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.1em;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* Install Button */
+        .install-btn {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s;
+            opacity: 0;
+            z-index: 100;
+        }
+
+        .install-btn.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .install-btn:hover {
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 15px 50px rgba(139, 92, 246, 0.6);
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .vinyl-container {
+                width: 240px;
+                height: 240px;
+            }
+            .vinyl-label {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        /* Reduce motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Background Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Audio Visualizer Overlay -->
+    <canvas id="visualizer-canvas"></canvas>
+
+    <!-- Main App -->
+    <div id="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="logo-text">JJLF RADIO</h1>
+            <p class="text-white/50 text-sm mt-1">Tu música, tu estación, tu momento</p>
+        </header>
+
+        <!-- Player Section -->
+        <section class="player-section">
+            
+            <!-- Vinyl Record -->
+            <div class="vinyl-container">
+                <div class="energy-wave" id="wave1"></div>
+                <div class="energy-wave" id="wave2"></div>
+                <div class="energy-wave" id="wave3"></div>
+                
+                <div class="vinyl-record" id="vinyl">
+                    <div class="vinyl-grooves"></div>
+                    <div class="vinyl-label">
+                        <div class="vinyl-hole"></div>
+                        <svg class="w-12 h-12 text-white/80" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                        </svg>
+                    </div>
+                    <div class="vinyl-shine"></div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex flex-col items-center gap-6 w-full max-w-md px-6">
+                
+                <!-- Play/Pause Button -->
+                <button class="play-button" id="playBtn" aria-label="Reproducir">
+                    <svg id="playIcon" class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg id="pauseIcon" class="w-8 h-8 text-white hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                </button>
+
+                <!-- Status -->
+                <div class="status-indicator" id="statusIndicator">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Listo para reproducir</span>
+                </div>
+
+                <!-- Volume Control -->
+                <div class="liquid-glass liquid-glass-hover rounded-2xl volume-container">
+                    <button class="mute-btn" id="muteBtn" aria-label="Silenciar">
+                        <svg id="volHigh" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                        </svg>
+                        <svg id="volMute" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                        </svg>
+                    </button>
+                    
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="80">
+                    
+                    <span class="text-sm font-mono text-white/60 w-12 text-right" id="volPercent">80%</span>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- Install Button -->
+    <button class="install-btn" id="installBtn">Instalar JJLF RADIO</button>
+
+    <!-- Audio Element -->
+    <audio id="audioPlayer" crossorigin="anonymous" preload="none"></audio>
+
+    <script>
+        // Service Worker Registration for PWA
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', e => {
+                    e.waitUntil(self.skipWaiting());
+                });
+                self.addEventListener('activate', e => {
+                    e.waitUntil(self.clients.claim());
+                });
+                self.addEventListener('fetch', e => {
+                    e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+                });
+            `;
+            
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            
+            navigator.serviceWorker.register(swUrl).then(registration => {
+                console.log('SW registered:', registration);
+            }).catch(error => {
+                console.log('SW registration failed:', error);
+            });
+        }
+
+        // App State
+        const state = {
+            isPlaying: false,
+            volume: 0.8,
+            isMuted: false,
+            audioContext: null,
+            analyser: null,
+            dataArray: null,
+            source: null
+        };
+
+        // DOM Elements
+        const audio = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+        const vinyl = document.getElementById('vinyl');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volPercent = document.getElementById('volPercent');
+        const muteBtn = document.getElementById('muteBtn');
+        const volHigh = document.getElementById('volHigh');
+        const volMute = document.getElementById('volMute');
+        const statusIndicator = document.getElementById('statusIndicator');
+        const statusText = document.getElementById('statusText');
+        const waves = document.querySelectorAll('.energy-wave');
+        const visualizerCanvas = document.getElementById('visualizer-canvas');
+        const installBtn = document.getElementById('installBtn');
+
+        // Stream URL
+        const STREAM_URL = 'https://jjlfmedia.jeremycime4.workers.dev';
+
+        // Initialize Audio Context for Visualizer
+        const initAudioContext = () => {
+            if (!state.audioContext) {
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                state.analyser = state.audioContext.createAnalyser();
+                state.analyser.fftSize = 256;
+                
+                state.source = state.audioContext.createMediaElementSource(audio);
+                state.source.connect(state.analyser);
+                state.analyser.connect(state.audioContext.destination);
+                
+                const bufferLength = state.analyser.frequencyBinCount;
+                state.dataArray = new Uint8Array(bufferLength);
+            }
+        };
+
+        // Play/Pause Handler
+        playBtn.addEventListener('click', async () => {
+            if (!state.isPlaying) {
+                // Start playback
+                if (!audio.src) {
+                    audio.src = STREAM_URL;
+                }
+                
+                // Initialize audio context on first user interaction
+                initAudioContext();
+                if (state.audioContext.state === 'suspended') {
+                    await state.audioContext.resume();
+                }
+                
+                try {
+                    await audio.play();
+                    state.isPlaying = true;
+                    
+                    // Update UI
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                    playBtn.classList.add('playing');
+                    vinyl.classList.add('playing');
+                    statusIndicator.classList.add('live');
+                    statusText.textContent = 'EN VIVO';
+                    waves.forEach(w => w.classList.add('active'));
+                    visualizerCanvas.classList.add('active');
+                    
+                    // Keep screen awake
+                    if ('wakeLock' in navigator) {
+                        navigator.wakeLock.request('screen').catch(() => {});
+                    }
+                    
+                } catch (err) {
+                    console.error('Playback error:', err);
+                    statusText.textContent = 'Error al reproducir';
+                }
+                
+            } else {
+                // Pause
+                audio.pause();
+                audio.src = ''; // Stop buffering
+                state.isPlaying = false;
+                
+                // Update UI
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+                playBtn.classList.remove('playing');
+                vinyl.classList.remove('playing');
+                statusIndicator.classList.remove('live');
+                statusText.textContent = 'Listo para reproducir';
+                waves.forEach(w => w.classList.remove('active'));
+                visualizerCanvas.classList.remove('active');
+            }
+        });
+
+        // Volume Control
+        volumeSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            state.volume = val / 100;
+            audio.volume = state.volume;
+            volPercent.textContent = val + '%';
+            
+            if (val === 0) {
+                volHigh.classList.add('hidden');
+                volMute.classList.remove('hidden');
+            } else {
+                volHigh.classList.remove('hidden');
+                volMute.classList.add('hidden');
+            }
+        });
+
+        // Mute Toggle
+        muteBtn.addEventListener('click', () => {
+            if (state.isMuted) {
+                audio.volume = state.volume;
+                volumeSlider.value = state.volume * 100;
+                volPercent.textContent = Math.round(state.volume * 100) + '%';
+                volHigh.classList.remove('hidden');
+                volMute.classList.add('hidden');
+                state.isMuted = false;
+            } else {
+                audio.volume = 0;
+                volumeSlider.value = 0;
+                volPercent.textContent = '0%';
+                volHigh.classList.add('hidden');
+                volMute.classList.remove('hidden');
+                state.isMuted = true;
+            }
+        });
+
+        // Audio Visualizer
+        const initVisualizer = () => {
+            const ctx = visualizerCanvas.getContext('2d');
+            let animationId;
+            
+            const resize = () => {
+                visualizerCanvas.width = window.innerWidth;
+                visualizerCanvas.height = 200;
+            };
+            window.addEventListener('resize', resize);
+            resize();
+            
+            const draw = () => {
+                if (!state.isPlaying) {
+                    cancelAnimationFrame(animationId);
+                    return;
+                }
+                
+                animationId = requestAnimationFrame(draw);
+                
+                if (!state.analyser) return;
+                
+                state.analyser.getByteFrequencyData(state.dataArray);
+                
+                ctx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+                
+                const barWidth = (visualizerCanvas.width / state.dataArray.length) * 2.5;
+                let barHeight;
+                let x = 0;
+                
+                for (let i = 0; i < state.dataArray.length; i++) {
+                    barHeight = (state.dataArray[i] / 255) * visualizerCanvas.height * 0.8;
+                    
+                    const gradient = ctx.createLinearGradient(0, visualizerCanvas.height, 0, visualizerCanvas.height - barHeight);
+                    gradient.addColorStop(0, 'rgba(139, 92, 246, 0.1)');
+                    gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.3)');
+                    gradient.addColorStop(1, 'rgba(245, 158, 11, 0.5)');
+                    
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(x, visualizerCanvas.height - barHeight, barWidth, barHeight);
+                    
+                    x += barWidth + 1;
+                }
+            };
+            
+            // Start visualizer when playing
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.target.classList.contains('active')) {
+                        draw();
+                    }
+                });
+            });
+            
+            observer.observe(visualizerCanvas, { attributes: true, attributeFilter: ['class'] });
+        };
+
+        initVisualizer();
+
+        // Three.js Deep Space Background
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            // Fog for depth
+            scene.fog = new THREE.FogExp2(0x020617, 0.001);
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.z = 500;
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+            
+            // Particle System - Stars
+            const starsGeometry = new THREE.BufferGeometry();
+            const starsCount = 2000;
+            const posArray = new Float32Array(starsCount * 3);
+            const sizeArray = new Float32Array(starsCount);
+            
+            for (let i = 0; i < starsCount * 3; i += 3) {
+                // Spherical distribution
+                const radius = Math.random() * 1000 + 200;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                
+                posArray[i] = radius * Math.sin(phi) * Math.cos(theta);
+                posArray[i+1] = radius * Math.sin(phi) * Math.sin(theta);
+                posArray[i+2] = radius * Math.cos(phi);
+                
+                sizeArray[i/3] = Math.random() * 2;
+            }
+            
+            starsGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            starsGeometry.setAttribute('size', new THREE.BufferAttribute(sizeArray, 1));
+            
+            const starsMaterial = new THREE.PointsMaterial({
+                size: 2,
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.8,
+                sizeAttenuation: true
+            });
+            
+            const starsMesh = new THREE.Points(starsGeometry, starsMaterial);
+            scene.add(starsMesh);
+            
+            // Floating Particles (Dust)
+            const dustGeometry = new THREE.BufferGeometry();
+            const dustCount = 500;
+            const dustPos = new Float32Array(dustCount * 3);
+            
+            for (let i = 0; i < dustCount * 3; i++) {
+                dustPos[i] = (Math.random() - 0.5) * 1000;
+            }
+            
+            dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+            
+            const dustMaterial = new THREE.PointsMaterial({
+                size: 1,
+                color: 0x8B5CF6,
+                transparent: true,
+                opacity: 0.4,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const dustMesh = new THREE.Points(dustGeometry, dustMaterial);
+            scene.add(dustMesh);
+            
+            // Comets
+            const comets = [];
+            const cometGeometry = new THREE.SphereGeometry(2, 16, 16);
+            const cometMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xF59E0B,
+                transparent: true,
+                opacity: 0.8
+            });
+            
+            const createComet = () => {
+                const comet = new THREE.Mesh(cometGeometry, cometMaterial);
+                comet.position.set(
+                    (Math.random() - 0.5) * 1000,
+                    (Math.random() - 0.5) * 1000,
+                    -500
+                );
+                comet.userData = {
+                    velocity: new THREE.Vector3(
+                        (Math.random() - 0.5) * 2,
+                        (Math.random() - 0.5) * 2,
+                        Math.random() * 3 + 2
+                    ),
+                    trail: []
+                };
+                scene.add(comet);
+                comets.push(comet);
+            };
+            
+            // Create initial comets
+            for (let i = 0; i < 3; i++) createComet();
+            
+            // Mouse Parallax
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+            
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX - windowHalfX) * 0.001;
+                mouseY = (e.clientY - windowHalfY) * 0.001;
+            });
+            
+            // Touch support
+            document.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    mouseX = (e.touches[0].clientX - windowHalfX) * 0.001;
+                    mouseY = (e.touches[0].clientY - windowHalfY) * 0.001;
+                }
+            });
+            
+            // Animation
+            let frameCount = 0;
+            const animate = () => {
+                requestAnimationFrame(animate);
+                frameCount++;
+                
+                // Skip frames for performance on mobile
+                if (frameCount % 2 !== 0 && window.innerWidth < 768) return;
+                
+                targetX += (mouseX - targetX) * 0.05;
+                targetY += (mouseY - targetY) * 0.05;
+                
+                // Rotate stars slowly
+                starsMesh.rotation.y += 0.0002;
+                starsMesh.rotation.x += 0.0001;
+                
+                // Parallax effect
+                starsMesh.rotation.y += targetX * 0.5;
+                starsMesh.rotation.x += targetY * 0.5;
+                
+                // Animate dust
+                dustMesh.rotation.y -= 0.0005;
+                dustMesh.position.y = Math.sin(Date.now() * 0.0001) * 20;
+                
+                // Update comets
+                comets.forEach((comet, index) => {
+                    comet.position.add(comet.userData.velocity);
+                    comet.userData.trail.push(comet.position.clone());
+                    if (comet.userData.trail.length > 20) comet.userData.trail.shift();
+                    
+                    // Reset if out of view
+                    if (comet.position.z > 500) {
+                        comet.position.z = -500;
+                        comet.position.x = (Math.random() - 0.5) * 1000;
+                        comet.position.y = (Math.random() - 0.5) * 1000;
+                    }
+                });
+                
+                // Audio reactivity (subtle)
+                if (state.isPlaying && state.analyser && frameCount % 5 === 0) {
+                    state.analyser.getByteFrequencyData(state.dataArray);
+                    const average = state.dataArray.reduce((a, b) => a + b) / state.dataArray.length;
+                    const scale = 1 + (average / 255) * 0.2;
+                    dustMesh.scale.setScalar(scale);
+                }
+                
+                renderer.render(scene, camera);
+            };
+            
+            animate();
+            
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // PWA Install Prompt
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.add('show');
+        });
+        
+        installBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installBtn.classList.remove('show');
+                }
+                deferredPrompt = null;
+            }
+        });
+        
+        window.addEventListener('appinstalled', () => {
+            installBtn.classList.remove('show');
+            deferredPrompt = null;
+        });
+
+        // Background Audio Support
+        // Keep audio playing in background
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.isPlaying) {
+                // Audio continues playing via HTML5 Audio API naturally
+                console.log('Radio continues in background');
+            }
+        });
+
+        // Handle audio interruptions (calls, etc)
+        audio.addEventListener('pause', () => {
+            if (state.isPlaying && audio.currentTime > 0) {
+                // Was interrupted, try to resume
+                setTimeout(() => {
+                    if (state.isPlaying) audio.play().catch(() => {});
+                }, 1000);
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            
+            // Set initial volume
+            audio.volume = state.volume;
+            
+            // Prevent zoom on double tap
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', (e) => {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        });
+
+        // Error handling
+        audio.addEventListener('error', (e) => {
+            console.error('Audio error:', e);
+            if (state.isPlaying) {
+                statusText.textContent = 'Error de conexión';
+                setTimeout(() => {
+                    if (state.isPlaying) {
+                        audio.src = STREAM_URL;
+                        audio.play().catch(() => {});
+                    }
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
